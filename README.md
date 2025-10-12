@@ -1,64 +1,245 @@
-# README
+# Email Extractor Challenge
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Sistema Ruby on Rails para processar arquivos `.eml` (e-mails) e extrair informações estruturadas, salvando os resultados em banco de dados.
 
-Things you may want to cover:
+## Índice
 
-* Ruby version
+- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
+- [Arquitetura do Sistema](#-arquitetura-do-sistema)
+- [Instalação e Configuração](#-instalação-e-configuração)
+- [Uso do Sistema](#-uso-do-sistema)
+- [Testes](#-testes)
+- [Comandos Docker](#-comandos-docker)
+- [Troubleshooting](#-troubleshooting)
 
-* System dependencies
+---
 
-* Configuration
+## Tecnologias Utilizadas
 
-* Database creation
+- **Ruby**: 3.3.1
+- **Rails**: 7.2.2
+- **PostgreSQL**: 15
+- **Redis**: 7.2
+- **Sidekiq**: 7.2 (Background Jobs)
+- **Docker & Docker Compose**
+- **RSpec**: Framework de testes
+- **Bootstrap**: 5.3 (Interface web)
+- **Annotate**
 
-* Database initialization
+---
 
-* How to run the test suite
+## Arquitetura do Sistema
 
-* Services (job queues, cache servers, search engines, etc.)
+Sistema para processamento de e-mails:
 
-* Deployment instructions
+### Componentes Principais
 
-* ...
+1. **EmailProcessor**: Classe orquestradora que recebe arquivos `.eml` e delega para o parser apropriado baseado no remetente
+2. **BaseEmailParser**: Classe abstrata que define a estrutura comum para todos os parsers
+3. **Parsers Específicos**: Implementações concretas para diferentes formatos de e-mail
+4. **Background Jobs**: Processamento assíncrono via Sidekiq
+5. **ProcessingLog**: Sistema de logs persistentes para auditoria
+
+### Models
+
+Customer (Dados extraídos)
+ProcessingLog (Logs de processamento)
+EmailFile (Armazenamento dos .eml)
+
+---
+
+## Instalação e Configuração
+
+### 1. Clone o Repositório
+
+git clone https://github.com/seu-usuario/email_extractor.git
+cd email_extractor
 
 
-# Verificar se tem porta do postrgreSQL
+### 2. Verificar Portas Disponíveis
+Antes de iniciar, certifique-se de que as portas necessárias estão livres:
+
+#### PostgreSQL (porta 5432)
+sudo lsof -i :5432
+
+#####  Se estiver em uso, pare o serviço:
+sudo systemctl stop postgresql
+
+#### Redis (porta 6379)
 sudo lsof -i :6379
 
-# Para o redis ou matar o pid
+##### Se estiver em uso:
 sudo systemctl stop redis
 
-sudo lsof -i :6379
-sudo kill PID
+##### Ou mate o processo:
+sudo kill -9 PID
+
+#### Rails (porta 3000)
+sudo lsof -i :3000
 
 
-# Buildar as imagens
+### 3. Setup Inicial
+
+#### Usando Make
+make setup
+
+Este comando irá:
+- Buildar as imagens Docker
+- Instalar todas as gems
+- Criar o banco de dados
+- Executar as migrations
+- Configurar o ambiente
+
+#### Manualmente
+Buildar as imagens
 docker-compose build
 
-# Criar o banco de dados
+Instalar gems
+docker-compose run --rm web bundle install
+
+Criar banco de dados
 docker-compose run --rm web rails db:create
 
-# Subir todos os serviços
+Rodar migrations
+docker-compose run --rm web rails db:migrate
+
+### 4. Iniciar o Sistema
+make up
+ou
 docker-compose up
 
- 
-# Ver logs
-docker-compose logs -f
 
-# Logs específicos
-docker-compose logs -f sidekiq
-docker-compose logs -f web
+Acesse: [http://localhost:3000](http://localhost:3000)
 
-# Executar comandos
-docker-compose exec web rails console
-docker-compose exec web rails db:migrate
-docker-compose exec web bash
+---
 
-# Parar
-docker-compose down
+## Uso do Sistema
 
-# Rebuild após mudanças no Gemfile
-docker-compose build web sidekiq
-docker-compose up
+### Interface Web
+
+1. Acesse `http://localhost:3000`
+2. Faça upload de um arquivo `.eml`
+3. O sistema processará em background via Sidekiq
+4. Visualize os resultados extraídos e logs de processamento
+
+### Console Rails
+make console
+ou
+docker-compose exec web bundle exec rails console
+
+
+### Exemplos de Uso no Console
+Ver total de clientes cadastrados
+Customer.count
+
+Ver logs de processamento
+ProcessingLog.recent.limit(10)
+
+Ver processamentos bem-sucedidos
+ProcessingLog.successful.count
+
+Ver processamentos com erro
+ProcessingLog.failed.each do |log|
+puts "#{log.filename}: #{log.error_message}"
+end
+
+Processar email manualmente
+ProcessEmailJob.perform_now("caminho/para/arquivo.eml")
+
+---
+
+## Testes
+
+### Rodar Todos os Testes.
+make test
+ou
+docker-compose run --rm -e RAILS_ENV=test web bundle exec rspec
+
+### Testes Específicos
+Apenas models
+make test-models
+
+Apenas jobs
+make test-jobs
+
+Apenas controllers
+make test-controllers
+
+Arquivo específico
+docker-compose run --rm -e RAILS_ENV=test web bundle exec rspec spec/models/customer_spec.rb
+
+
+---
+
+## Comandos Docker
+
+### Comandos Básicos
+
+| Comando           | Descrição                          |
+|-------------------|------------------------------------|
+| `make up`         | Inicia todos os containers         |
+| `make down`       | Para todos os containers           |
+| `make build`      | Builda as imagens                  |
+| `make logs`       | Mostra logs de todos os serviços   |
+| `make console`    | Abre Rails console                 |
+| `make shell`      | Abre bash no container             |
+
+### Database
+
+| Comando            | Descrição                          |
+|--------------------|------------------------------------|
+| `make db-create`   | Cria o banco de dados              |
+| `make db-migrate`  | Executa migrations                 |
+| `make db-rollback` | Desfaz última migration            |
+| `make db-reset`    | Reseta banco completo              |
+| `make db-seed`     | Popula banco com seeds             |
+
+### Desenvolvimento
+
+| Comando            | Descrição                          |
+|--------------------|------------------------------------|
+| `make routes`      | Mostra todas as rotas              |
+| `make install`     | Instala gems (bundle install)      |
+| `make annotate`    | Atualiza anotações dos models      |
+
+### Sidekiq
+
+| Comando              | Descrição                       |
+|----------------------|---------------------------------|
+| `make logs-sidekiq`  | Mostra logs do Sidekiq          |
+| `make sidekiq-restart` | Reinicia Sidekiq              |
+
+Para mais comandos, consulte a **(Documentação do Docker.md)**.
+
+---
+
+## Troubleshooting
+
+### Container não inicia
+
+make down
+make clean
+make build
+make up
+
+### Erro nas migrations
+
+make db-drop
+make db-create
+make db-migrate
+
+### Limpar tudo e recomeçar
+
+make clean-all
+make setup
+
+---
+
+##  Autor
+
+**Thiago Disce**
+
+- GitHub: (https://github.com/daringthiago)
+
+- **Documentação do Projeto.md**: Detalhes de implementação e decisões arquiteturais
+
