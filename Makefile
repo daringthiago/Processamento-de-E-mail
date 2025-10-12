@@ -23,7 +23,7 @@ help: ## Mostra esta ajuda
 up: ## Inicia todos os containers
 	$(DOCKER_COMPOSE) up
 
-upd: ## Inicia containers em background (daemon)
+upd: ## Inicia containers em background
 	$(DOCKER_COMPOSE) up -d
 
 down: ## Para todos os containers
@@ -145,6 +145,40 @@ clean: ## Remove containers, volumes e imagens não usados
 clean-all: ## Remove TUDO (cuidado!)
 	$(DOCKER_COMPOSE) down -v --rmi all --remove-orphans
 	docker system prune -af
+
+# ====================
+# Limpeza Avançada
+# ====================
+
+clean-containers: ## Remove todos os containers do projeto
+	docker-compose down -v --remove-orphans
+	docker container prune -f
+
+clean-volumes: ## Remove volumes do projeto
+	docker volume rm email_extractor_postgres_data email_extractor_redis_data || true
+	docker volume prune -f
+
+clean-images: ## Remove imagens do projeto
+	docker rmi -f $$(docker images | grep email_extractor | awk '{print $$3}') || true
+
+clean-deep: ## Limpeza profunda (CUIDADO!)
+	$(DOCKER_COMPOSE) down -v --remove-orphans
+	docker container prune -f
+	docker volume prune -f
+	docker image prune -af
+	docker network prune -f
+	@echo "Limpeza completa! Execute 'make build' e depois 'make up'"
+
+reset: clean-deep build ## Reset completo do projeto
+	@echo "Projeto resetado! Execute 'make up'"
+
+# ====================
+# Debug
+# ====================
+
+attach: ## Conecta ao debugger do container web
+	@echo "Conectando ao debugger... Use Ctrl+P, Ctrl+Q para sair"
+	docker attach email_extractor_web_1
 
 # ====================
 # Sidekiq

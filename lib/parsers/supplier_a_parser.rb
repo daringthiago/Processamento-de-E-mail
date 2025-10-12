@@ -1,10 +1,14 @@
 module Parsers
-  class SupplierAParser < BaseEmailParser
-    NAME_PATTERN = /Nome:\s*(.+?)(?:\n|$)/i
-    EMAIL_PATTERN = /E-?mail:\s*([^\s]+@[^\s]+)/i
-    PHONE_PATTERN = /Telefone:\s*([\d\s\(\)\-]+)/i
-    PRODUCT_PATTERN = /Produto:\s*([A-Z0-9\-]+)/i
-    SENDER_DOMAIN = 'fornecedora.com.br'
+  class SupplierAParser < BaseEmailParser 
+    SENDER_DOMAIN = 'fornecedorA.com'
+    
+    # Ajustar padrões conforme o formato real dos e-mails
+    NAME_PATTERN = /Nome(?:\s+do\s+cliente)?:\s*(.+?)(?:\n|$)/i
+    EMAIL_PATTERN = /E-?mail(?:\s+de\s+contato)?:\s*([^\s]+@[^\s]+)/i
+    PHONE_PATTERN = /Telefone:\s*([\d\s\(\)\-\+]+)/i
+
+    PRODUCT_IN_SUBJECT = /Produto\s+([A-Z0-9]+)/i
+    PRODUCT_IN_BODY = /(?:produto|código).*?([A-Z0-9]{3,})/i
     
     def self.can_parse?(mail_object)
       mail_object.from.any? { |email| email.include?(SENDER_DOMAIN) }
@@ -30,7 +34,12 @@ module Parsers
     end
     
     def extract_product_code
-      match = body.match(PRODUCT_PATTERN)
+      # Tenta extrair do subject primeiro
+      match = mail.subject.match(PRODUCT_IN_SUBJECT)
+      return match.captures.first.strip if match
+      
+      # Se não encontrou, busca no corpo
+      match = body.match(PRODUCT_IN_BODY)
       match&.captures&.first&.strip
     end
   end

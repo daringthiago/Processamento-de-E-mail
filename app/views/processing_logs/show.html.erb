@@ -1,0 +1,127 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <%= link_to "Voltar para Logs", processing_logs_path, class: "btn btn-outline-secondary mb-3" %>
+    <h1>Log #<%= @log.id %> - <%= @log.filename %></h1>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Informações do Processamento -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Status do Processamento</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Status:</dt>
+          <dd class="col-sm-7">
+            <span class="<%= status_badge_class(@log.status) %>">
+              <%= @log.status.upcase %>
+            </span>
+          </dd>
+
+          <dt class="col-sm-5">Arquivo:</dt>
+          <dd class="col-sm-7"><%= @log.filename %></dd>
+
+          <dt class="col-sm-5">Remetente:</dt>
+          <dd class="col-sm-7">
+            <% if @log.sender.present? %>
+              <span class="badge bg-secondary"><%= @log.sender %></span>
+            <% else %>
+              <span class="text-muted">Não identificado</span>
+            <% end %>
+          </dd>
+
+          <dt class="col-sm-5">Criado em:</dt>
+          <dd class="col-sm-7"><%= @log.created_at.strftime("%d/%m/%Y às %H:%M:%S") %></dd>
+
+          <dt class="col-sm-5">Processado em:</dt>
+          <dd class="col-sm-7">
+            <% if @log.processed_at.present? %>
+              <%= @log.processed_at.strftime("%d/%m/%Y às %H:%M:%S") %>
+            <% else %>
+              <span class="text-muted">Ainda não processado</span>
+            <% end %>
+          </dd>
+        </dl>
+
+        <% if @log.failed? && @log.error_message.present? %>
+          <hr>
+          <div class="alert alert-danger mb-0">
+            <strong>Erro:</strong><br>
+            <%= simple_format(@log.error_message) %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dados Extraídos -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Dados Extraídos</h5>
+      </div>
+      <div class="card-body">
+        <% if @log.extracted_data.present? && @log.extracted_data.any? %>
+          <dl class="row mb-0">
+            <% @log.extracted_data.each do |key, value| %>
+              <dt class="col-sm-5 text-capitalize"><%= key.to_s.humanize %>:</dt>
+              <dd class="col-sm-7">
+                <% if value.present? %>
+                  <%= value %>
+                <% else %>
+                  <span class="text-muted">-</span>
+                <% end %>
+              </dd>
+            <% end %>
+          </dl>
+        <% else %>
+          <p class="text-muted text-center py-3">
+            Nenhum dado extraído ainda
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Email File Associado -->
+<% if @log.email_file.present? %>
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Arquivo de Email</h5>
+          <%= link_to "Ver Email Completo", email_file_path(@log.email_file), class: "btn btn-sm btn-primary" %>
+        </div>
+        <div class="card-body">
+          <p><strong>Cliente Associado:</strong>
+            <% if @log.email_file.customer.present? %>
+              <%= link_to @log.email_file.customer.name, customer_path(@log.email_file.customer), class: "btn btn-sm btn-outline-primary" %>
+            <% else %>
+              <span class="text-muted">Nenhum cliente associado</span>
+            <% end %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Dados (JSON) -->
+<% if @log.extracted_data.present? && @log.success? %>
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Dados</h5>
+        </div>
+        <div class="card-body">
+          <pre class="bg-light p-3 mb-0"><%= JSON.pretty_generate(@log.extracted_data) %></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

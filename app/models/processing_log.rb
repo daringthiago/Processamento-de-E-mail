@@ -37,6 +37,10 @@ class ProcessingLog < ApplicationRecord
   def failed?
     status == 'failed'
   end
+
+  def pending?
+    status == 'pending'
+  end
   
   def mark_as_success!(data)
     update!(

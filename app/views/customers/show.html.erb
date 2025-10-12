@@ -1,0 +1,97 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <%= link_to "Voltar para Clientes", customers_path, class: "btn btn-outline-secondary mb-3" %>
+    <h1><%= @customer.name %></h1>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Informações do Cliente -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Informações de Contato</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Nome:</dt>
+          <dd class="col-sm-8"><%= @customer.name %></dd>
+
+          <dt class="col-sm-4">Email:</dt>
+          <dd class="col-sm-8">
+            <% if @customer.email.present? %>
+              <a href="mailto:<%= @customer.email %>"><%= @customer.email %></a>
+            <% else %>
+              <span class="text-muted">Não informado</span>
+            <% end %>
+          </dd>
+
+          <dt class="col-sm-4">Telefone:</dt>
+          <dd class="col-sm-8">
+            <% if @customer.phone.present? %>
+              <%= @customer.phone %>
+            <% else %>
+              <span class="text-muted">Não informado</span>
+            <% end %>
+          </dd>
+
+          <dt class="col-sm-4">Cadastrado em:</dt>
+          <dd class="col-sm-8"><%= @customer.created_at.strftime("%d/%m/%Y às %H:%M") %></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">
+        <h5 class="mb-0">Produto de Interesse</h5>
+      </div>
+      <div class="card-body">
+        <% if @customer.product_code.present? %>
+          <h3><span class="badge bg-info"><%= @customer.product_code %></span></h3>
+          <p class="text-muted mb-0">Código do produto solicitado</p>
+        <% else %>
+          <p class="text-muted mb-0">Nenhum produto especificado</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Emails Recebidos (<%= @customer.email_files.count %>)</h5>
+      </div>
+      <div class="card-body">
+        <% if @customer.email_files.any? %>
+          <div class="list-group">
+            <% @customer.email_files.each do |email_file| %>
+              <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                  <h6 class="mb-1">
+                    <%= link_to email_file.filename, email_file_path(email_file) %>
+                  </h6>
+                  <small class="text-muted">
+                    <%= email_file.created_at.strftime("%d/%m/%Y") %>
+                  </small>
+                </div>
+                <p class="mb-1">
+                  <strong>Assunto:</strong> <%= @customer.subject || 'Sem assunto' %>
+                </p>
+                <small>
+                  Status:
+                  <span class="<%= status_badge_class(email_file.processing_log.status) %>">
+                    <%= email_file.processing_log.status.upcase %>
+                  </span>
+                </small>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-muted text-center py-3">
+            Nenhum email associado a este cliente
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+<div class="row">
+  <div class="col-md-12">
+    <h2><%= @email_file.filename %></h2>
+    <hr>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Status do Processamento</h5>
+      </div>
+      <div class="card-body">
+        <p>
+          <strong>Status:</strong>
+          <span class="<%= status_badge_class(@processing_log.status) %>">
+            <%= @processing_log.status.upcase %>
+          </span>
+        </p>
+        <p><strong>Remetente:</strong> <%= @processing_log.sender || 'Não identificado' %></p>
+        <p><strong>Processado em:</strong> <%= @processing_log.processed_at&.strftime("%d/%m/%Y %H:%M:%S") || 'Pendente' %></p>
+
+        <% if @processing_log.failed? %>
+          <hr>
+          <div class="alert alert-danger">
+            <strong>Erro:</strong><br>
+            <%= simple_format(@processing_log.error_message) %>
+          </div>
+          
+          <%= button_to reprocess_email_file_path(@email_file), 
+                        method: :post,
+                        class: "btn btn-warning",
+                        form: { data: { turbo_confirm: "Tem certeza que deseja reprocessar este email?" } } do %>
+            Reprocessar Email
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6">
+    <% if @email_file.customer %>
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Dados do Cliente</h5>
+        </div>
+        <div class="card-body">
+          <p><strong>Nome:</strong> <%= @email_file.customer.name %></p>
+          <p><strong>Email:</strong> <%= @email_file.customer.email %></p>
+          <p><strong>Telefone:</strong> <%= @email_file.customer.phone %></p>
+          <p><strong>Código do Produto:</strong> <%= @email_file.customer.product_code %></p>
+          <%= link_to "Ver Detalhes do Cliente", customer_path(@email_file.customer), class: "btn btn-primary" %>
+        </div>
+      </div>
+    <% else %>
+      <div class="card">
+        <div class="card-body text-center text-muted">
+          <p>Nenhum cliente associado ainda</p>
+          <% if @processing_log.pending? %>
+            <small>Processamento pendente...</small>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Conteúdo do Email</h5>
+      </div>
+      <div class="card-body">
+        <pre class="bg-light p-3"><%= @email_file.raw_content %></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-3">
+  <%= link_to "Voltar", dashboard_path, class: "btn btn-secondary" %>
+</div>

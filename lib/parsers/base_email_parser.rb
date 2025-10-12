@@ -18,9 +18,11 @@ module Parsers
       
       validate_data!(data)
       
-      data
+      # Remove valores nil
+      data.compact
     end
     
+    # Métodos abstratos
     def extract_name
       raise NotImplementedError, "#{self.class} must implement #extract_name"
     end
@@ -44,8 +46,11 @@ module Parsers
     protected
     
     def validate_data!(data)
-      raise ArgumentError, "Name is required" if data[:name].blank?
-      raise ArgumentError, "At least email or phone is required" if data[:email].blank? && data[:phone].blank?
+      raise ArgumentError, "Nomer em branco!" if data[:name].blank?
+
+      raise ArgumentError, "Telefone em branco!" if data[:phone].present?
+
+      raise ArgumentError, "E-mail em branco!" if data[:email].present?
     end
     
     private
@@ -54,12 +59,15 @@ module Parsers
       if mail.multipart?
         mail.text_part&.decoded || mail.html_part&.decoded || ''
       else
-        mail.decoded
+        mail.body.decoded
       end
+    rescue
+      mail.body.to_s
     end
     
     def sanitize_phone(phone_string)
       return nil if phone_string.blank?
+
       phone_string.gsub(/[^\d]/, '')
     end
     

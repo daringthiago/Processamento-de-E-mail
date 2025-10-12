@@ -1,0 +1,120 @@
+<div class="row">
+  <div class="col-md-8 offset-md-2">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="mb-0">Enviar Arquivo de E-mail</h3>
+      </div>
+      <div class="card-body">
+        <%= form_with model: @email_file, url: email_files_path, local: true, multipart: true, id: "email-upload-form" do |form| %>
+          <div class="mb-3">
+            <label class="form-label">Arquivo</label>
+            <%= file_field_tag "email_file[file]", 
+                accept: ".eml", 
+                class: "form-control", 
+                required: true,
+                id: "file-input",
+                data: { action: "change->file-validator#validate" } %>
+            <div class="form-text">
+              Selecione um arquivo .eml para processar
+            </div>
+            <div id="file-error" class="invalid-feedback" style="display: none;">
+              Apenas arquivos com extensão .eml são permitidos
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <strong>Como funciona:</strong>
+            <ol class="mb-0 mt-2">
+              <li>Selecione um arquivo .eml</li>
+              <li>O sistema identificará automaticamente o remetente</li>
+              <li>Os dados serão extraídos</li>
+              <li>Um novo cliente será criado com os dados extraídos</li>
+            </ol>
+          </div>
+
+          <div class="d-grid gap-2">
+            <%= form.submit "Enviar e Processar", class: "btn btn-primary btn-lg", id: "submit-btn" %>
+          </div>
+        <% end %>
+
+        <div class="mt-3">
+          <%= link_to "← Voltar ao Dashboard", dashboard_path, class: "btn btn-link" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('file-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const fileError = document.getElementById('file-error');
+    const filename = document.getElementById('filename');
+    const filesize = document.getElementById('filesize');
+    
+    fileInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      
+      if (!file) {
+        fileInfo.style.display = 'none';
+        fileError.style.display = 'none';
+        fileInput.classList.remove('is-invalid');
+        return;
+      }
+      
+      const fileName = file.name.toLowerCase();
+      const isValid = fileName.endsWith('.eml');
+      
+      if (!isValid) {
+        fileInput.classList.add('is-invalid');
+        fileError.style.display = 'block';
+        fileInfo.style.display = 'none';
+        submitBtn.disabled = true;
+        
+        fileInput.value = '';
+        
+        alert('Erro: Apenas arquivos .eml são permitidos!\n\nArquivo selecionado: ' + file.name);
+      } else {
+        fileInput.classList.remove('is-invalid');
+        fileError.style.display = 'none';
+        fileInfo.style.display = 'block';
+        submitBtn.disabled = false;
+        
+        filename.textContent = file.name;
+        filesize.textContent = formatFileSize(file.size);
+      }
+    });
+    
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      
+      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+    
+    document.getElementById('email-upload-form').addEventListener('submit', function(e) {
+      const file = fileInput.files[0];
+      
+      if (!file) {
+        e.preventDefault();
+        alert('Por favor, selecione um arquivo antes de enviar.');
+        return false;
+      }
+      
+      if (!file.name.toLowerCase().endsWith('.eml')) {
+        e.preventDefault();
+        alert('Apenas arquivos .eml são permitidos!');
+        return false;
+      }
+      
+      if (!confirm('Deseja enviar o arquivo "' + file.name + '" para processamento?')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  });
+</script>

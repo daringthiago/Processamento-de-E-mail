@@ -1,10 +1,12 @@
 module Parsers
   class PartnerBParser < BaseEmailParser   
-    NAME_PATTERN = /Cliente:\s*(.+?)(?:\n|$)/i
-    EMAIL_PATTERN = /Contato:\s*([^\s]+@[^\s]+)/i
-    PHONE_PATTERN = /Tel:\s*([\d]+)/i
-    PRODUCT_PATTERN = /Ref:\s*([A-Z0-9\-]+)/i
-    SENDER_DOMAIN = 'parceirob.com'
+   SENDER_DOMAIN = 'parceiroB.com'
+    
+    # Padrões regex ajustados para arquivos de e-mails reais
+    NAME_PATTERN = /(?:Cliente|Nome(?:\s+do\s+cliente)?|Nome\s+completo):\s*(.+?)(?:\n|$)/i
+    EMAIL_PATTERN = /E-?mail(?:\s+de\s+contato)?:\s*([^\s]+@[^\s]+)/i
+    PHONE_PATTERN = /Telefone:\s*([\d\s\(\)\-\+]+)/i
+    PRODUCT_PATTERN = /(?:Produto(?:\s+de\s+interesse)?|Código\s+do\s+produto):\s*(PROD-\d+)/i
     
     def self.can_parse?(mail_object)
       mail_object.from.any? { |email| email.include?(SENDER_DOMAIN) }

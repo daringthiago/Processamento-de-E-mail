@@ -1,0 +1,91 @@
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h1>Clientes</h1>
+  </div>
+  <div class="col-md-4">
+    <%= form_with url: customers_path, method: :get, local: true, class: "d-flex" do |f| %>
+      <%= f.text_field :search, 
+          value: params[:search], 
+          placeholder: "Buscar por nome ou email...", 
+          class: "form-control me-2" %>
+      <%= f.submit "Buscar", class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Total: <%= @customers.total_count %> clientes</h5>
+    <%= link_to "Atualizar", customers_path, class: "btn btn-sm btn-outline-secondary" %>
+  </div>
+  <div class="card-body">
+    <% if @customers.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Email</th>
+              <th>Telefone</th>
+              <th>Produto</th>
+              <th>Cadastrado em</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @customers.each do |customer| %>
+              <tr>
+                <td><strong>#<%= customer.id %></strong></td>
+                <td><%= customer.name %></td>
+                <td>
+                  <% if customer.email.present? %>
+                    <a href="mailto:<%= customer.email %>"><%= customer.email %></a>
+                  <% else %>
+                    <span class="text-muted">-</span>
+                  <% end %>
+                </td>
+                <td>
+                  <% if customer.phone.present? %>
+                    <%= customer.phone %>
+                  <% else %>
+                    <span class="text-muted">-</span>
+                  <% end %>
+                </td>
+                <td>
+                  <% if customer.product_code.present? %>
+                    <span class="badge bg-info"><%= customer.product_code %></span>
+                  <% else %>
+                    <span class="text-muted">-</span>
+                  <% end %>
+                </td>
+                <td><%= customer.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+                <td>
+                  <%= link_to "Ver Detalhes", customer_path(customer), class: "btn btn-sm btn-primary" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginação -->
+      <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+          <%= paginate @customers %>
+        </ul>
+      </nav>
+    <% else %>
+      <div class="text-center py-5">
+        <p class="text-muted">
+          <% if params[:search].present? %>
+            Nenhum cliente encontrado com "<%= params[:search] %>"
+          <% else %>
+            Nenhum cliente cadastrado ainda.
+          <% end %>
+        </p>
+        <%= link_to "Enviar Primeiro Email", new_email_file_path, class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

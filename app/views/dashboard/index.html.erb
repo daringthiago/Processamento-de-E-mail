@@ -1,0 +1,118 @@
+<div class="row">
+  <div class="col-md-12">
+    <h1 class="mb-4">Dashboard</h1>
+  </div>
+</div>
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-white bg-primary">
+      <div class="card-body">
+        <h5 class="card-title">Total de Emails</h5>
+        <h2><%= @total_emails %></h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card text-white bg-success">
+      <div class="card-body">
+        <h5 class="card-title">Clientes</h5>
+        <h2><%= @total_customers %></h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card text-white bg-info">
+      <div class="card-body">
+        <h5 class="card-title">Processados</h5>
+        <h2><%= @success_count %></h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card text-white bg-danger">
+      <div class="card-body">
+        <h5 class="card-title">Com Erro</h5>
+        <h2><%= @failed_count %></h2>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Taxa de Sucesso</h5>
+        <div class="progress" style="height: 30px;">
+          <div class="progress-bar bg-success" role="progressbar" 
+               style="width: <%= @success_rate %>%;" 
+               aria-valuenow="<%= @success_rate %>" 
+               aria-valuemin="0" 
+               aria-valuemax="100">
+            <%= @success_rate %>%
+          </div>
+        </div>
+        <small class="text-muted mt-2 d-block">
+          <%= @success_count %> sucessos de <%= @total_logs %> processamentos
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Últimos Processamentos</h5>
+      </div>
+      <div class="card-body">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Arquivo</th>
+              <th>Status</th>
+              <th>Data</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @recent_logs.each do |log| %>
+              <tr>
+                <td><%= log.filename %></td>
+                <td>
+                  <span class="<%= status_badge_class(log.status) %>">
+                    <%= log.status.upcase %>
+                  </span>
+                </td>
+                <td><%= log.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+                <td>
+                  <%= link_to "Ver", processing_log_path(log), class: "btn btn-sm btn-outline-primary" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Últimos Clientes</h5>
+      </div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <% @recent_customers.each do |customer| %>
+            <li class="list-group-item">
+              <strong><%= customer.name %></strong><br>
+              <small class="text-muted"><%= customer.email %></small>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
