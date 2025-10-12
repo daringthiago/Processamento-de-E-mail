@@ -27,4 +27,20 @@ class EmailFile < ApplicationRecord
   
   validates :filename, presence: true
   validates :raw_content, presence: true
+  
+  after_create :enqueue_processing
+  
+  def reprocess!
+    ProcessEmailJob.perform_later(id)
+  end
+  
+  def parsed_mail
+    @parsed_mail ||= Mail.read_from_string(raw_content)
+  end
+  
+  private
+  
+  def enqueue_processing
+    ProcessEmailJob.perform_later(id)
+  end
 end

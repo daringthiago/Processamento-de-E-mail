@@ -29,4 +29,28 @@ class ProcessingLog < ApplicationRecord
   scope :failed, -> { where(status: 'failed') }
   scope :pending, -> { where(status: 'pending') }
   scope :recent, -> { order(created_at: :desc) }
+  
+  def success?
+    status == 'success'
+  end
+  
+  def failed?
+    status == 'failed'
+  end
+  
+  def mark_as_success!(data)
+    update!(
+      status: 'success',
+      extracted_data: data,
+      processed_at: Time.current
+    )
+  end
+  
+  def mark_as_failed!(error)
+    update!(
+      status: 'failed',
+      error_message: error.is_a?(Exception) ? error.message : error.to_s,
+      processed_at: Time.current
+    )
+  end
 end
