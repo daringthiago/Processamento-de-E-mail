@@ -1,0 +1,12 @@
+#!/bin/bash
+set -e
+
+# Remove um PID pré-existente para o servidor
+rm -f /rails/tmp/pids/server.pid
+
+# Se o comando for relacionado ao Rails, use bundle exec
+if [[ "$1" == "rails" || "$1" == "./bin/rails" ]]; then
+  exec bundle exec "$@"
+else
+  exec "$@"
+fi
