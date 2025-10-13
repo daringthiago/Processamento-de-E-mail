@@ -14,6 +14,14 @@ Rails.application.configure do
 
   # Full error reports are disabled and caching is turned on.
   config.consider_all_requests_local = false
+
+  config.cache_store = :redis_cache_store, {
+    url: ENV.fetch('REDIS_URL') { 'redis://redis:6379/1' },
+    namespace: 'email_extractor_cache',
+    expires_in: 1.hour,
+    reconnect_attempts: 1,
+    pool_size: ENV.fetch('RAILS_MAX_THREADS') { 5 }
+  }
   config.action_controller.perform_caching = true
 
   # Ensures that a master key has been made available in ENV["RAILS_MASTER_KEY"], config/master.key, or an environment

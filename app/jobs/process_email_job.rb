@@ -14,14 +14,14 @@ class ProcessEmailJob < ApplicationJob
     result = processor.process
     
     if result[:success]
-      # Cria customer com dados extraídos
-      customer = Customer.create!(result[:data])
+      # Busca ou cria customer (evita duplicação)
+      customer = find_or_create_customer(result[:data])
       
-      # Atualiza relacionamentos
-      email_file.update!(customer: customer)
+      # Atualiza
+      email_file.update(customer: customer)
       processing_log.mark_as_success!(result[:data])
       
-      Rails.logger.info "Email processed successfully: #{email_file.filename}"
+      Rails.logger.info "Email processed successfully: #{email_file.filename} -> Customer: #{customer.id}"
     else
       processing_log.mark_as_failed!(result[:error])
       Rails.logger.error "Email processing failed: #{result[:error_message]}"
@@ -31,5 +31,47 @@ class ProcessEmailJob < ApplicationJob
     processing_log.mark_as_failed!(e) if processing_log
     Rails.logger.error "Unexpected error processing email: #{e.message}"
     raise
+  end
+
+  private
+
+  def find_or_create_customer(data)
+    # Tenta encontrar por email
+    if data[:email].present?
+      customer = Customer.find_by(email: data[:email])
+      
+      if customer
+        # Atualiza dados existentes (caso tenham mudado)
+        customer.update(
+          name: data[:name],
+          phone: data[:phone] || customer.phone,
+          product_code: data[:product_code] || customer.product_code,
+          subject: data[:subject] || customer.subject
+        )
+        Rails.logger.info "Customer found by email: #{customer.id}"
+        return customer
+      end
+    end
+    
+    # Tenta por telefone
+    if data[:phone].present?
+      customer = Customer.find_by(phone: data[:phone])
+      
+      if customer
+        customer.update(
+          name: data[:name],
+          email: data[:email] || customer.email,
+          product_code: data[:product_code] || customer.product_code,
+          subject: data[:subject] || customer.subject
+        )
+        Rails.logger.info "Customer found by phone: #{customer.id}"
+        return customer
+      end
+    end
+    
+    # Se não encontrou, cria novo
+    customer = Customer.create(data)
+    Rails.logger.info "New customer created: #{customer.id}"
+    customer
   end
 end

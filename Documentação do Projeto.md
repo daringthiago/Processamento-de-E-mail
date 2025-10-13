@@ -142,7 +142,7 @@ module Services
     AVAILABLE_PARSERS = [
       Parsers::SupplierAParser,
       Parsers::PartnerBParser,
-      Parsers::PartnerCParser  # ← ADICIONE AQUI
+      Parsers::PartnerCParser  # ADICIONE AQUI
     ].freeze
 
     # ... resto do código permanece igual

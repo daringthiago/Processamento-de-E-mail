@@ -23,7 +23,8 @@ class ProcessingLog < ApplicationRecord
   has_one :email_file, dependent: :nullify
   
   validates :filename, presence: true
-  validates :status, presence: true, inclusion: { in: %w[pending success failed] }
+  validates :status, presence: true
+  validates :status, inclusion: { in: %w[pending success failed] }
   
   scope :successful, -> { where(status: 'success') }
   scope :failed, -> { where(status: 'failed') }
@@ -37,13 +38,13 @@ class ProcessingLog < ApplicationRecord
   def failed?
     status == 'failed'
   end
-
+  
   def pending?
     status == 'pending'
   end
   
   def mark_as_success!(data)
-    update!(
+    update(
       status: 'success',
       extracted_data: data,
       processed_at: Time.current
@@ -51,10 +52,22 @@ class ProcessingLog < ApplicationRecord
   end
   
   def mark_as_failed!(error)
-    update!(
+    update(
       status: 'failed',
       error_message: error.is_a?(Exception) ? error.message : error.to_s,
       processed_at: Time.current
     )
+  end
+  
+  # Callbacks para invalidar cache
+  after_create :clear_dashboard_cache
+  after_update :clear_dashboard_cache
+  after_destroy :clear_dashboard_cache
+  
+  private
+  
+  def clear_dashboard_cache
+    Rails.cache.delete('dashboard_stats')
+    Rails.logger.info "Dashboard cache cleared after ProcessingLog change"
   end
 end

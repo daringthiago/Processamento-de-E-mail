@@ -15,27 +15,17 @@ class EmailFilesController < ApplicationController
     
     if uploaded_file.blank?
       @email_file = EmailFile.new
-      render :new, status: :unprocessable_entity and return
+      render :new, status: :unprocessable_entity
+      return
     end
     
-    unless valid_file_extension?(uploaded_file.original_filename)
-      @email_file = EmailFile.new
-      render :new, status: :unprocessable_entity and return
-    end
-    
-    unless valid_mime_type?(uploaded_file.content_type)
-      @email_file = EmailFile.new
-      render :new, status: :unprocessable_entity and return
-    end
-
-    processing_log = ProcessingLog.create!(
+    processing_log = ProcessingLog.create(
       filename: uploaded_file.original_filename,
       status: 'pending'
     )
     
     @email_file = EmailFile.new(
-      filename: uploaded_file.original_filename,
-      raw_content: uploaded_file.read,
+      uploaded_file: uploaded_file,
       processing_log: processing_log
     )
     
@@ -43,7 +33,7 @@ class EmailFilesController < ApplicationController
       flash[:success] = "Arquivo enviado com sucesso! Processamento iniciado."
       redirect_to email_file_path(@email_file)
     else
-      flash.now[:alert] = "Erro ao enviar arquivo: #{@email_file.errors.full_messages.join(', ')}"
+      flash.now[:alert] = @email_file.errors.full_messages.to_sentence
       render :new, status: :unprocessable_entity
     end
   end
@@ -59,21 +49,5 @@ class EmailFilesController < ApplicationController
     
     flash[:success] = "Email reenviado para processamento!"
     redirect_to email_file_path(@email_file)
-  end
-  
-  private
-  
-  def valid_file_extension?(filename)
-    File.extname(filename).downcase == '.eml'
-  end
-  
-  def valid_mime_type?(content_type)
-    valid_types = [
-      'message/rfc822',
-      'text/plain',
-      'application/octet-stream'
-    ]
-    
-    valid_types.include?(content_type)
   end
 end

@@ -20,15 +20,34 @@ Rails.application.configure do
   # Enable/disable caching. By default caching is disabled.
   # Run rails dev:cache to toggle caching.
   if Rails.root.join("tmp/caching-dev.txt").exist?
-    config.action_controller.perform_caching = true
-    config.action_controller.enable_fragment_cache_logging = true
+    # CACHING HABILITADO
+    
+    # Usar Redis como cache store
+    config.cache_store = :redis_cache_store, {
+      url: ENV.fetch('REDIS_URL') { 'redis://redis:6379/1' },
+      namespace: 'email_extractor_cache_dev',
+      expires_in: 1.hour,
+      error_handler: -> (method:, returning:, exception:) {
+        Rails.logger.error "Redis Cache Error (#{method}): #{exception.message}"
+      }
+    }
 
-    config.cache_store = :memory_store
-    config.public_file_server.headers = { "Cache-Control" => "public, max-age=#{2.days.to_i}" }
+    config.action_controller.perform_caching = true
+    
+    config.action_controller.enable_fragment_cache_logging = true
+    config.log_level = :debug
+    
+    # Cache de assets públicos
+    config.public_file_server.headers = { 
+      "Cache-Control" => "public, max-age=#{2.days.to_i}" 
+    }
+    
+    puts "Cache ENABLED (Redis)"
   else
     config.action_controller.perform_caching = false
-
     config.cache_store = :null_store
+    
+    puts "Cache DISABLED"
   end
 
   # Store uploaded files on the local file system (see config/storage.yml for options).

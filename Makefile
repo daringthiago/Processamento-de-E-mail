@@ -200,6 +200,20 @@ assets-clean: ## Limpa assets
 	$(DOCKER_COMPOSE) run --rm $(WEB_SERVICE) bundle exec rails assets:clean
 
 # ====================
+# Cache
+# ====================
+
+cache-info: ## Mostra informações do cache
+	$(DOCKER_COMPOSE) exec web bundle exec rails cache:info
+
+cache-clear: ## Limpa todo o cache
+	$(DOCKER_COMPOSE) exec web bundle exec rails cache:clear
+
+cache-clear-dashboard: ## Limpa cache do dashboard
+	$(DOCKER_COMPOSE) exec web bundle exec rails cache:clear_dashboard
+
+
+# ====================
 # Setup Inicial
 # ====================
 
