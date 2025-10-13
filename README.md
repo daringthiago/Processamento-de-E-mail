@@ -8,6 +8,8 @@ Sistema Ruby on Rails para processar arquivos `.eml` (e-mails) e extrair informa
 - [Arquitetura do Sistema](#-arquitetura-do-sistema)
 - [Instalação e Configuração](#-instalação-e-configuração)
 - [Uso do Sistema](#-uso-do-sistema)
+- [Como Enviar um E-mail para Processamento](#-como-enviar-um-e-mail-para-processamento)
+- [Como Visualizar os Resultados](#-como-visualizar-os-resultados)
 - [Testes](#-testes)
 - [Comandos Docker](#-comandos-docker)
 - [Troubleshooting](#-troubleshooting)
@@ -145,6 +147,44 @@ end
 
 Processar email manualmente
 ProcessEmailJob.perform_now("caminho/para/arquivo.eml")
+
+---
+
+## Como Enviar um E-mail para Processamento
+
+### Opção 1: Via Interface Web (Recomendado)
+
+1. **Acesse a aplicação**: http://localhost:3000
+2. **Clique em "Enviar Email"** no menu superior
+3. **Selecione um arquivo .eml** do seu computador
+4. **Clique em "Enviar e Processar"**
+5. **Aguarde o processamento**: O sistema redirecionará automaticamente para a página de detalhes
+6. **Acompanhe o status**: 
+   - **Pending**: Aguardando processamento
+   - **Success**: Processado com sucesso
+   - **Failed**: Erro no processamento
+
+### Opção 2: Via Console Rails
+
+Entrar no console
+make console
+
+Criar um EmailFile a partir de arquivo local
+content = File.read('/caminho/para/seu/email.eml')
+log = ProcessingLog.create!(filename: 'email.eml', status: 'pending')
+email = EmailFile.create!(
+  filename: 'email.eml',
+  raw_content: content,
+  processing_log: log
+)
+
+Processar imediatamente (síncrono)
+ProcessEmailJob.perform_now(email.id)
+
+Ou processar em background (assíncrono)
+ProcessEmailJob.perform_later(email.id)
+
+**Para Mais informações acesse: Documentação do Projeto.md**
 
 ---
 

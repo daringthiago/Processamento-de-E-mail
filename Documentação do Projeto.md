@@ -1,3 +1,6 @@
+# Documentação do Projeto - Email Extractor
+Sistema para processamento automatizado de e-mails no formato `.eml`, com extração de dados estruturados e armazenamento em banco de dados PostgreSQL.
+
 # Model Customer -- Salvar dados do customer
 docker-compose run --rm web rails generate model Customer \
   name:string \
@@ -148,3 +151,134 @@ end
 
 Seu novo parser já está funcionando. Nenhuma outra mudança é necessária!
 
+---
+
+## Como Visualizar os Resultados
+
+### 1. Dashboard Principal
+
+**URL**: http://localhost:3000 ou http://localhost:3000/dashboard
+
+O dashboard exibe:
+
+- **Total de Emails**: Quantidade total de e-mails recebidos
+- **Clientes Cadastrados**: Número de clientes únicos extraídos
+- **Processados com Sucesso**: E-mails processados sem erros
+- **Com Erro**: E-mails que falharam no processamento
+- **Taxa de Sucesso**: Percentual de sucesso em formato visual
+- **Últimos Processamentos**: Tabela com os 10 últimos e-mails processados
+- **Últimos Clientes**: Lista dos 5 clientes mais recentes
+
+### 2. Visualizar Clientes
+
+**URL**: http://localhost:3000/customers
+
+Funcionalidades:
+- **Lista completa** de todos os clientes cadastrados
+- **Busca por nome ou email**
+- **Paginação** (20 clientes por página)
+- **Detalhes do cliente**: Clique em "Ver Detalhes"
+
+**Informações exibidas**:
+- Nome completo
+- E-mail (com link mailto)
+- Telefone formatado
+- Código do produto de interesse
+- Data/hora de cadastro
+- Emails associados
+
+### 3. Visualizar Detalhes de um Cliente
+
+**URL**: http://localhost:3000/customers/:id
+
+Exibe:
+- **Informações de Contato**
+  - Nome, email, telefone
+  - Data de cadastro
+  
+- **Produto de Interesse**
+  - Código do produto solicitado
+
+- **E-mails Recebidos**
+  - Lista de todos os e-mails deste cliente
+  - Link para visualizar cada e-mail
+  - Status do processamento
+
+### 4. Visualizar Logs de Processamento
+
+**URL**: http://localhost:3000/processing_logs
+
+Funcionalidades:
+- **Estatísticas rápidas**: Cards com total de sucessos, falhas e pendentes
+- **Filtros**:
+  - Por status (Todos, Sucesso, Falha, Pendente)
+  - Por remetente (domínio)
+- **Paginação** (20 logs por página)
+
+**Informações exibidas**:
+- ID do log
+- Nome do arquivo
+- Remetente (domínio)
+- Status (colorido por tipo)
+- Data/hora de processamento
+- Data/hora de criação
+
+### 5. Visualizar Detalhes de um Log
+
+**URL**: http://localhost:3000/processing_logs/:id
+
+Exibe:
+- **Status do Processamento**
+  - Status atual (success/failed/pending)
+  - Nome do arquivo
+  - Remetente identificado
+  - Timestamps de criação e processamento
+  
+- **Mensagem de Erro** (se houver)
+  - Detalhes completos do erro
+
+- **Dados Extraídos**
+  - Nome, email, telefone, produto
+  - Assunto do e-mail
+
+- **E-mail Associado**
+  - Link para visualizar o e-mail completo
+  - Cliente criado a partir deste e-mail
+
+- **Dados (JSON)**
+  - Visualização formatada dos dados extraídos
+
+### 6. Visualizar Detalhes de um E-mail
+
+**URL**: http://localhost:3000/email_files/:id
+
+Exibe:
+- **Informações do E-mail**
+  - Nome do arquivo
+  - Data/hora de upload
+  - Status do processamento
+
+- **Cliente Associado**
+  - Dados do cliente criado
+  - Link para visualizar perfil completo
+
+- **Log de Processamento**
+  - Status detalhado
+  - Mensagens de erro (se houver)
+
+- **Reprocessar** (se falhou)
+  - Botão para tentar processar novamente
+
+- **Conteúdo**
+  - Visualização do arquivo .eml original
+
+### 7. Monitorar Sidekiq
+
+**URL**: http://localhost:3000/sidekiq
+
+Interface do Sidekiq para monitorar:
+- **Jobs em execução**
+- **Fila de processamento**
+- **Jobs processados**
+- **Jobs com falha**
+- **Estatísticas de performance**
