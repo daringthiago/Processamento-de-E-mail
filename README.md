@@ -152,7 +152,7 @@ ProcessEmailJob.perform_now("caminho/para/arquivo.eml")
 
 ## Como Enviar um E-mail para Processamento
 
-### Opção 1: Via Interface Web (Recomendado)
+### Opção 1: Via Interface Web
 
 1. **Acesse a aplicação**: http://localhost:3000
 2. **Clique em "Enviar Email"** no menu superior
@@ -277,7 +277,7 @@ make setup
 
 ##  Autor
 
-**Thiago Disce**
+**Thiago Barbosa**
 
 - GitHub: (https://github.com/daringthiago)
 
