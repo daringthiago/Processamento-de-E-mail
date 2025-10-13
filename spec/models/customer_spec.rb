@@ -19,5 +19,51 @@
 require 'rails_helper'
 
 RSpec.describe Customer, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe 'associations' do
+    it { should have_many(:email_files).dependent(:nullify) }
+  end
+  
+  describe 'validations' do
+    it { should validate_presence_of(:name) }
+    
+    context 'email format' do
+      it 'accepts valid email' do
+        customer = build(:customer, email: 'valid@example.com')
+        expect(customer).to be_valid
+      end
+      
+      it 'rejects invalid email' do
+        customer = build(:customer, email: 'invalid-email')
+        expect(customer).not_to be_valid
+      end
+      
+      it 'allows blank email' do
+        customer = build(:customer, email: nil)
+        expect(customer).to be_valid
+      end
+    end
+  end
+  
+  describe 'creation' do
+    it 'creates a customer with valid attributes' do
+      customer = create(:customer)
+      expect(customer).to be_persisted
+      expect(customer.name).to be_present
+    end
+    
+    it 'requires name' do
+      customer = build(:customer, name: nil)
+      expect(customer).not_to be_valid
+      expect(customer.errors[:name]).to include("can't be blank")
+    end
+  end
+  
+  describe 'scopes' do
+    let!(:old_customer) { create(:customer, created_at: 2.days.ago) }
+    let!(:new_customer) { create(:customer, created_at: 1.hour.ago) }
+    
+    it 'orders by most recent' do
+      expect(Customer.recent.first).to eq(new_customer)
+    end
+  end
 end

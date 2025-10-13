@@ -21,4 +21,6 @@ class Customer < ApplicationRecord
   
   validates :name, presence: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+
+  scope :recent, -> { order(created_at: :desc) }
 end

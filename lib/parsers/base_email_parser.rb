@@ -46,11 +46,11 @@ module Parsers
     protected
     
     def validate_data!(data)
-      raise ArgumentError, "Nomer em branco!" if data[:name].blank?
+      raise ArgumentError, "Nome em branco!" if data[:name].blank?
 
-      raise ArgumentError, "Telefone em branco!" if data[:phone].present?
+      raise ArgumentError, "Telefone em branco!" if data[:phone].blank?
 
-      raise ArgumentError, "E-mail em branco!" if data[:email].present?
+      raise ArgumentError, "E-mail em branco!" if data[:email].blank?
     end
     
     private

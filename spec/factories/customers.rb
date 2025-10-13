@@ -18,10 +18,10 @@
 #
 FactoryBot.define do
   factory :customer do
-    name { "MyString" }
-    email { "MyString" }
-    phone { "MyString" }
-    product_code { "MyString" }
-    subject { "MyString" }
+    name { Faker::Name.name }
+    email { Faker::Internet.email }
+    phone { Faker::PhoneNumber.cell_phone }
+    product_code { "PROD-#{Faker::Number.number(digits: 3)}" }
+    subject { Faker::Lorem.sentence }
   end
 end

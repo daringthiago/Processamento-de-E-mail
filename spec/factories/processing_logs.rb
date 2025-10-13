@@ -21,11 +21,35 @@
 #
 FactoryBot.define do
   factory :processing_log do
-    filename { "MyString" }
-    status { "MyString" }
-    sender { "MyString" }
-    extracted_data { "" }
-    error_message { "MyText" }
-    processed_at { "2025-10-12 06:48:14" }
+    filename { "email_#{Faker::Number.number(digits: 3)}.eml" }
+    status { 'pending' }
+    sender { nil }
+    extracted_data { {} }
+    error_message { nil }
+    processed_at { nil }
+    
+    trait :successful do
+      status { 'success' }
+      sender { 'fornecedorA.com' }
+      extracted_data do
+        {
+          name: Faker::Name.name,
+          email: Faker::Internet.email,
+          phone: Faker::PhoneNumber.cell_phone,
+          product_code: "PROD-123"
+        }
+      end
+      processed_at { Time.current }
+    end
+    
+    trait :failed do
+      status { 'failed' }
+      error_message { 'Parser not found' }
+      processed_at { Time.current }
+    end
+    
+    trait :pending do
+      status { 'pending' }
+    end
   end
 end

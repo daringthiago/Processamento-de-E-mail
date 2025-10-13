@@ -34,11 +34,14 @@ module Parsers
     end
     
     def extract_product_code
-      # Tenta extrair do subject primeiro
+      # Proteção contra subject nil
+      return nil unless mail.subject.present?
+      
       match = mail.subject.match(PRODUCT_IN_SUBJECT)
       return match.captures.first.strip if match
       
-      # Se não encontrou, busca no corpo
+      return nil unless body.present?
+      
       match = body.match(PRODUCT_IN_BODY)
       match&.captures&.first&.strip
     end
