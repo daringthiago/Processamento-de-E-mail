@@ -25,7 +25,7 @@ gem 'sidekiq', '~> 7.2'
 gem 'redis', '~> 5.0'
 
 # Email parsing
-gem 'mail', '~> 2.8'
+gem 'mail', '~> 2.9'
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
