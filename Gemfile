@@ -21,7 +21,7 @@ gem "stimulus-rails"
 gem "jbuilder"
 
 # Background jobs
-gem 'sidekiq', '~> 7.2'
+gem 'sidekiq', '~> 8.0'
 gem 'redis', '~> 5.0'
 
 # Email parsing
